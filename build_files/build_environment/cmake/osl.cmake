@@ -13,15 +13,14 @@ else()
   # llvm-config will add -lxml2. Make sure it can be found and that no system
   # library is used instead.
   set(OSL_CMAKE_LINKER_FLAGS "-L${LIBDIR}/xml2/lib")
+  if(BLENDER_DEPS_LOCAL_LLVM)
+    string(APPEND OSL_CMAKE_LINKER_FLAGS " -L${LIBDIR}/zstd/lib -L${CMAKE_OSX_SYSROOT}/usr/lib")
+  endif()
   set(OSL_OPENIMAGEIO_LIBRARY "${LIBDIR}/openimageio/lib/OpenImageIO${SHAREDLIBEXT};${LIBDIR}/openexr/lib/IlmImf${OPENEXR_VERSION_POSTFIX}${SHAREDLIBEXT}")
 
   if(APPLE)
-    # Explicitly specify Homebrew path, so we don't use the old system one.
-    if(BLENDER_PLATFORM_ARM)
-      set(OSL_FLEX_BISON -DBISON_EXECUTABLE=/opt/homebrew/opt/bison/bin/bison)
-    else()
-      set(OSL_FLEX_BISON -DBISON_EXECUTABLE=/usr/local/opt/bison/bin/bison)
-    endif()
+    find_program(OSL_BISON_EXECUTABLE bison REQUIRED)
+    set(OSL_FLEX_BISON -DBISON_EXECUTABLE=${OSL_BISON_EXECUTABLE})
   else()
     set(OSL_FLEX_BISON "")
   endif()
@@ -55,7 +54,12 @@ set(OSL_EXTRA_ARGS
   -DPython_EXECUTABLE=${PYTHON_BINARY}
   -DPython3_EXECUTABLE=${PYTHON_BINARY}
   -Dlibdeflate_DIR=${LIBDIR}/deflate/lib/cmake/libdeflate
+  -DROBINMAP_INCLUDE_DIR=${LIBDIR}/robinmap/include
 )
+
+if(BLENDER_DEPS_LOCAL_LLVM)
+  list(APPEND OSL_EXTRA_ARGS -D_CLANG_CPP_LIBRARY:FILEPATH=)
+endif()
 
 if(NOT APPLE)
   list(APPEND OSL_EXTRA_ARGS
@@ -102,6 +106,7 @@ add_dependencies(
   external_pugixml
   external_python
   external_pybind11
+  external_robinmap
 )
 if(WIN32)
   add_dependencies(

@@ -61,7 +61,7 @@ else()
 
     INSTALL_COMMAND ${CONFIGURE_ENV} &&
       cd ${BUILD_DIR}/ssl/src/external_ssl/ &&
-      make install
+      make install_sw
 
     INSTALL_DIR ${LIBDIR}/ssl
   )

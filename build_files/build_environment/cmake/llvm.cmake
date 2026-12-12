@@ -2,6 +2,15 @@
 #
 # SPDX-License-Identifier: GPL-2.0-or-later
 
+if(BLENDER_DEPS_LOCAL_LLVM)
+  file(MAKE_DIRECTORY "${LIBDIR}/llvm")
+  foreach(directory bin include lib)
+    file(CREATE_LINK "${BLENDER_DEPS_LOCAL_LLVM}/${directory}" "${LIBDIR}/llvm/${directory}" SYMBOLIC)
+  endforeach()
+  add_custom_target(external_llvm)
+  return()
+endif()
+
 if(BLENDER_PLATFORM_ARM)
   set(LLVM_TARGETS AArch64$<SEMICOLON>ARM)
 else()

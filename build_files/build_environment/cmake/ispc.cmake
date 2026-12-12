@@ -2,6 +2,13 @@
 #
 # SPDX-License-Identifier: GPL-2.0-or-later
 
+if(BLENDER_DEPS_LOCAL_ISPC)
+  file(MAKE_DIRECTORY "${LIBDIR}/ispc/bin")
+  file(CREATE_LINK "${BLENDER_DEPS_LOCAL_ISPC}" "${LIBDIR}/ispc/bin/ispc" SYMBOLIC)
+  add_custom_target(external_ispc)
+  return()
+endif()
+
 if(WIN32)
   set(ISPC_EXTRA_ARGS_WIN
     -DFLEX_EXECUTABLE=${LIBDIR}/flexbison/win_flex.exe
@@ -16,21 +23,13 @@ if(WIN32)
     set(ISPC_EXTRA_ARGS_WIN ${ISPC_EXTRA_ARGS_WIN} -DARM_ENABLED=Off)
   endif()
 elseif(APPLE)
-  # Use bison and flex installed via Homebrew.
-  # The ones that come with Xcode toolset are too old.
-  if(BLENDER_PLATFORM_ARM)
-    set(ISPC_EXTRA_ARGS_APPLE
-      -DBISON_EXECUTABLE=/opt/homebrew/opt/bison/bin/bison
-      -DFLEX_EXECUTABLE=/opt/homebrew/opt/flex/bin/flex
-      -DARM_ENABLED=On
-    )
-  else()
-    set(ISPC_EXTRA_ARGS_APPLE
-      -DBISON_EXECUTABLE=/usr/local/opt/bison/bin/bison
-      -DFLEX_EXECUTABLE=/usr/local/opt/flex/bin/flex
-      -DARM_ENABLED=Off
-    )
-  endif()
+  find_program(ISPC_BISON_EXECUTABLE bison REQUIRED)
+  find_program(ISPC_FLEX_EXECUTABLE flex REQUIRED)
+  set(ISPC_EXTRA_ARGS_APPLE
+    -DBISON_EXECUTABLE=${ISPC_BISON_EXECUTABLE}
+    -DFLEX_EXECUTABLE=${ISPC_FLEX_EXECUTABLE}
+    -DARM_ENABLED=${BLENDER_PLATFORM_ARM}
+  )
 elseif(UNIX)
   set(ISPC_EXTRA_ARGS_UNIX
     -DCMAKE_C_COMPILER=gcc
